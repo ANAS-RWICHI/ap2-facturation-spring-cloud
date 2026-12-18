@@ -1,0 +1,82 @@
+<main>
+  <header>
+    <div>
+      <p class="eyebrow">Activité pratique 2</p>
+      <h1>Facturation</h1>
+    </div>
+    <button class="secondary" type="button" (click)="refresh()" [disabled]="loading()">Actualiser</button>
+  </header>
+
+  @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="alert" role="status">{{ notice() }}</p> }
+
+  <div class="workspace">
+    <section>
+      <h2>Nouvelle facture</h2>
+      <form (ngSubmit)="create()" #invoiceForm="ngForm">
+        <label for="client">Client</label>
+        <select id="client" name="client" [(ngModel)]="customerId" required>
+          <option [ngValue]="null">Sélectionner un client</option>
+          @for (client of customers(); track client.id) {
+            <option [ngValue]="client.id">{{ client.name }} · {{ client.email }}</option>
+          }
+        </select>
+        @for (item of items; track $index; let i = $index) {
+          <div class="items">
+            <div>
+              <label [for]="'product-' + i">Produit</label>
+              <select [id]="'product-' + i" [name]="'product-' + i" [(ngModel)]="item.productId" required>
+                <option [ngValue]="null">Sélectionner</option>
+                @for (product of products(); track product.id) {
+                  <option [ngValue]="product.id">{{ product.name }} · {{ product.price | number:'1.2-2' }} MAD</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label [for]="'quantity-' + i">Quantité</label>
+              <input [id]="'quantity-' + i" [name]="'quantity-' + i" type="number" min="1" max="1000" required [(ngModel)]="item.quantity">
+            </div>
+            @if (items.length > 1) {
+              <button class="secondary" type="button" (click)="items.splice(i, 1)">Retirer</button>
+            }
+          </div>
+        }
+        <div class="actions">
+          <button class="secondary" type="button" (click)="items.push({ productId: null, quantity: 1 })" [disabled]="items.length >= 30">
+            Ajouter un produit
+          </button>
+          <button type="submit" [disabled]="loading() || invoiceForm.invalid">Créer la facture</button>
+        </div>
+      </form>
+    </section>
+    <section>
+      <h2>Catalogue</h2>
+      <ul class="catalog">
+        @for (product of products(); track product.id) {
+          <li><span>{{ product.name }}</span><strong>{{ product.price | number:'1.2-2' }} MAD</strong></li>
+        } @empty {
+          <li>Aucun produit affiché.</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <section class="invoices">
+    <h2>Factures</h2>
+    @for (invoice of invoices(); track invoice.id) {
+      <article>
+        <h3>Facture n°{{ invoice.id }} · {{ invoice.customerName }}</h3>
+        <p>{{ invoice.issuedAt | date:'medium' }}</p>
+        <ul class="catalog">
+          @for (item of invoice.items; track $index) {
+            <li><span>{{ item.quantity }} × {{ item.productName }} à {{ item.unitPrice | number:'1.2-2' }}</span>
+              <strong>{{ item.total | number:'1.2-2' }} {{ invoice.currency }}</strong></li>
+          }
+        </ul>
+        <p class="total">Total {{ invoice.total | number:'1.2-2' }} {{ invoice.currency }}</p>
+      </article>
+    } @empty {
+      <p>Aucune facture.</p>
+    }
+  </section>
+</main>

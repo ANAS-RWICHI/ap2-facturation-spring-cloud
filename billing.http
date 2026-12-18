@@ -1,0 +1,22 @@
+@gateway = http://localhost:9998
+
+### Vérifier la configuration centralisée
+GET http://localhost:8889/billing-service/default
+
+### Clients, routage statique
+GET {{gateway}}/customers
+
+### Clients, routage dynamique
+GET {{gateway}}/customer-service/customers
+
+### Produits, routage dynamique
+GET {{gateway}}/inventory-service/products
+
+### Création d'une facture pour le premier client
+POST {{gateway}}/invoices
+Content-Type: application/json
+
+{"customerId":1,"items":[{"productId":1,"quantity":2},{"productId":2,"quantity":1}]}
+
+### Lire les factures, routage dynamique
+GET {{gateway}}/billing-service/invoices

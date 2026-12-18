@@ -1,0 +1,10 @@
+server:
+  port: 8183
+spring:
+  datasource:
+    url: jdbc:h2:mem:practical02-invoices
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+billing:
+  currency: MAD
